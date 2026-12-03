@@ -1,5 +1,13 @@
 const { ipcRenderer } = require('electron');
 
+// Cloudflare reads navigator.webdriver to detect automation.
+// Override it to false before any page script runs.
+Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
+// Also mask chrome.app which is absent in real Chrome but present in some Electron builds.
+if (typeof window !== 'undefined' && window.chrome) {
+  window.chrome.app = { isInstalled: false, getDetails: () => null, getIsInstalled: () => false };
+}
+
 // Runs inside the real soundcloud.com page. SoundCloud's web player sets the
 // standard Media Session API (used for OS media-key/lockscreen integration)
 // for title/artist/artwork/play-state, but doesn't expose a plain <audio>
